@@ -15,8 +15,18 @@ if [[ "$TARGET_DIR" == "/" ]]; then
   exit 1
 fi
 
-echo "Building production bundle..."
-npm run build
+if docker compose version >/dev/null 2>&1; then
+  COMPOSE_CMD=(docker compose)
+elif command -v docker-compose >/dev/null 2>&1; then
+  COMPOSE_CMD=(docker-compose)
+else
+  echo "Error: docker compose is not installed."
+  exit 1
+fi
+
+echo "Building production bundle with Docker..."
+"${COMPOSE_CMD[@]}" build frontend
+"${COMPOSE_CMD[@]}" run --rm frontend
 
 mkdir -p "$TARGET_DIR"
 SRC_REAL="$(cd dist && pwd -P)"
