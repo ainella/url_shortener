@@ -40,7 +40,19 @@ npm install
 
 ## Running
 
+### Development
+
 ```shell
-npm run dev    
+npm run dev
 ```
+
+### Production (Docker)
+
+Builds the static bundle with `npm run build` and serves it via unprivileged Nginx:
+
+```shell
+docker compose up -d --build
+```
+
+> Note: `VITE_BACKEND_URL` is embedded at build time. Rebuild the image (`docker compose up -d --build`) whenever you change it in `.env`.
 

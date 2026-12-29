@@ -4,6 +4,10 @@ build
 dist
 .dockerignore
 Dockerfile
+docker-compose.yml
+.env
+.env.*
+.DS_Store
 .git
 .gitignore
 README.md
