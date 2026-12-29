@@ -46,13 +46,17 @@ npm install
 npm run dev
 ```
 
-### Production (Docker)
+### Production Build
 
-Builds the static bundle with `npm run build` and serves it via unprivileged Nginx:
+Build the static bundle into `dist/` and serve it directly from your existing Nginx (no running frontend container needed):
 
 ```shell
-docker compose up -d --build
+# With Node.js directly
+npm ci && npm run build
+
+# Or using Docker (builds into ./dist and exits)
+docker compose up --build
 ```
 
-> Note: `VITE_BACKEND_URL` is embedded at build time. Rebuild the image (`docker compose up -d --build`) whenever you change it in `.env`.
+> Note: `VITE_BACKEND_URL` is embedded at build time. Rebuild `dist/` whenever you change it in `.env`.
 

@@ -1,25 +1,9 @@
 services:
   frontend:
-    build:
-      context: .
-      args:
-        VITE_BACKEND_URL: ${VITE_BACKEND_URL}
+    build: .
     container_name: shorty_url_frontend
-    ports:
-      - "${PORT}:5173"
-    networks:
-      - https_network
-    restart: unless-stopped
-    read_only: true
-    tmpfs:
-      - /tmp:noexec,nosuid,size=64m
-      - /var/cache/nginx:noexec,nosuid,size=64m
-    cap_drop:
-      - ALL
-    security_opt:
-      - no-new-privileges:true
-
-networks:
-  https_network:
-    name: ${HTTPS_NETWORK}
-    external: true
+    environment:
+      - VITE_BACKEND_URL=${VITE_BACKEND_URL}
+    volumes:
+      - ./dist:/app/dist
+    restart: "no"
