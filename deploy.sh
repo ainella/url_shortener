@@ -28,9 +28,20 @@ echo "Building production bundle with Docker..."
 "${COMPOSE_CMD[@]}" build frontend
 "${COMPOSE_CMD[@]}" run --rm frontend
 
-mkdir -p "$TARGET_DIR"
+SUDO=""
+if [[ -e "$TARGET_DIR" ]]; then
+  [[ -w "$TARGET_DIR" ]] || SUDO="sudo"
+else
+  PARENT_DIR="$(dirname "$TARGET_DIR")"
+  while [[ ! -e "$PARENT_DIR" && "$PARENT_DIR" != "/" ]]; do
+    PARENT_DIR="$(dirname "$PARENT_DIR")"
+  done
+  [[ -w "$PARENT_DIR" ]] || SUDO="sudo"
+fi
+
+$SUDO mkdir -p "$TARGET_DIR"
 SRC_REAL="$(cd dist && pwd -P)"
-DST_REAL="$(cd "$TARGET_DIR" && pwd -P)"
+DST_REAL="$($SUDO sh -c 'cd "$1" && pwd -P' _ "$TARGET_DIR")"
 
 if [[ "$SRC_REAL" == "$DST_REAL" ]]; then
   echo "Target folder is already dist/. Done."
@@ -39,10 +50,10 @@ fi
 
 echo "Copying dist/ to ${TARGET_DIR}..."
 if command -v rsync >/dev/null 2>&1; then
-  rsync -a --delete dist/ "${TARGET_DIR}/"
+  $SUDO rsync -a --delete dist/ "${TARGET_DIR}/"
 else
-  rm -rf "${TARGET_DIR:?}"/*
-  cp -a dist/. "${TARGET_DIR}/"
+  $SUDO sh -c 'rm -rf "${1:?}"/*' _ "$TARGET_DIR"
+  $SUDO cp -a dist/. "${TARGET_DIR}/"
 fi
 
 echo "Done."
